@@ -150,7 +150,11 @@ local table_has = function(t, e)
   return false
 end
 
--- default backend 'LibSsh' doesn't support ssh-agent
+-- 'LibSsh' is required for ForwardAgent ('Ssh2' does not implement it).
+-- libssh (and WezTerm's agent forwarding) talk to the agent only via AF_UNIX
+-- sockets, not the Windows named pipe (\\.\pipe\openssh-ssh-agent).
+-- On Windows, run powershell/agent-bridge.ps1 (`agent-bridge start` in nushell)
+-- and point IdentityAgent at its AF_UNIX socket.
 config.ssh_backend = 'LibSsh'
 
 local ssh_agent_path
@@ -172,6 +176,10 @@ local ssh_domains = {}
 for host, ssh_config in pairs(wezterm.enumerate_ssh_hosts()) do
   if table_has(local_info.ignore_host, host) then
     goto continue
+  end
+  if utils.is_win then
+    -- WezTerm only: ssh.exe keeps using the named pipe from ~/.ssh/config.
+    ssh_config.identityagent = os.getenv("LOCALAPPDATA") .. "\\agent-bridge\\ssh-agent.sock"
   end
   table.insert(ssh_domains, {
     name = host,
