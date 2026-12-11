@@ -9,12 +9,6 @@ return {
     keys = require("configs.keymap.snacks_picker"),
     config = require("tools.snacks_conf"),
   },
-  -- auto correct
-  {
-    "https://git.sr.ht/~swaits/thethethe.nvim",
-    event = { "BufReadPost", "BufAdd", "BufNewFile" },
-    config = true
-  },
   -- edit with sudo
   {
     "lambdalisue/suda.vim",
