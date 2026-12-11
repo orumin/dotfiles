@@ -5,15 +5,13 @@
 [user]
 	email = dev@orum.in
 	name = orumin
-	signingkey = 089B6ECBD37F14C6
+	signingkey = BC0928E4
 [push]
 	default = simple
 [commit]
     gpgsigne = true
 [github]
 	user = orumin
-[credential]
-    helper = rbw
 [init]
 	defaultBranch = main
 [color]
