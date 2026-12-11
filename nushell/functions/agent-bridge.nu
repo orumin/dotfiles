@@ -41,6 +41,11 @@ def bridge-listening [port: int]: nothing -> bool {
   try { (^pwsh -NoProfile -Command $"[bool]\(Get-NetTCPConnection -State Listen -LocalPort ($port) -ErrorAction SilentlyContinue\)" | str trim) == "True" } catch { false }
 }
 
+# nushell's `kill` decodes taskkill's output as UTF-8, which fails on non-English Windows.
+def stop-pid [pid: int] {
+  ^pwsh -NoProfile -Command $"Stop-Process -Id ($pid) -Force -ErrorAction SilentlyContinue"
+}
+
 # Start a process detached from this shell (no console window); returns its PID.
 def spawn-detached [exe: string, args: list<string>]: nothing -> int {
   let quoted = ($args | each {|a| $"'($a | str replace --all "'" "''")'" } | str join ',')
@@ -86,7 +91,7 @@ export def "agent-bridge stop" [] {
     print "agent-bridge: not running"
     return
   }
-  kill $pid
+  stop-pid $pid
   rm -f (bridge-pidfile)
   print "agent-bridge: stopped"
 }
@@ -144,7 +149,7 @@ export def "gpg-forward stop" [host: string] {
     print $"gpg-forward: not forwarding to ($host)"
     return
   }
-  kill $pid
+  stop-pid $pid
   rm -f $pidfile
   print $"gpg-forward: stopped ($host)"
 }

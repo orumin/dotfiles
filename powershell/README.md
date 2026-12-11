@@ -48,8 +48,9 @@ PIDs are kept under `%LOCALAPPDATA%\agent-bridge\`.
 
 - PowerShell 7+ (`pwsh`)
 - `gpg-agent.conf`: `enable-win32-openssh-support`
-- `~/.ssh/config`: point `IdentityAgent` at the bridge socket for hosts used as WezTerm SshDomains,
-  together with `ForwardAgent yes` to forward ssh-agent
+- WezTerm: `wezterm/wezterm.lua` sets `ssh_backend = 'LibSsh'` and, on Windows, points every
+  SshDomain's `identityagent` at the bridge socket (`ssh.exe` keeps using the named pipe)
+- `~/.ssh/config`: `ForwardAgent yes` for hosts whose ssh-agent should be forwarded by WezTerm
 - Do not keep a `RemoteForward` for the gpg socket in `~/.ssh/config` for the same host;
   it conflicts with `gpg-forward`
 - The first connection to a host must be made interactively (host key confirmation),
@@ -58,7 +59,10 @@ PIDs are kept under `%LOCALAPPDATA%\agent-bridge\`.
 ### Remote
 
 - `sshd_config`: `StreamLocalBindUnlink yes`
-- gpg-agent must not be auto-started on the remote, otherwise it occupies the socket path
+- gpg-agent must not be auto-started on the remote, otherwise it occupies the socket path:
+  add `no-autostart` to `~/.gnupg/gpg.conf`
+- Import your public key on the remote, otherwise `gpg -K` lists nothing:
+  `gpg --export <fpr> | ssh <host> gpg --import`
 
 ## Notes
 
@@ -67,3 +71,5 @@ PIDs are kept under `%LOCALAPPDATA%\agent-bridge\`.
 - The TCP listener is bound to loopback but is reachable by other local users.
   It only reaches the restricted *extra* socket; never forward the plain `S.gpg-agent`.
 - If the bridge is killed, its socket file is left behind; the next start removes it.
+- `gpg: problem with fast path key listing: Forbidden - ignored` on the remote is expected:
+  the forwarded *extra* socket is restricted, and gpg falls back to per-key queries.
