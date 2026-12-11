@@ -43,3 +43,7 @@ cmake-variants.yaml
 
 .luarc
 .luarc.json
+
+**/.claude/settings.local.json
+
+**/.claude/.cc-writes/
