@@ -227,7 +227,7 @@ M.setup = function (config)
   ---@diagnostic disable-next-line: inject-field
   config.text_background_opacity = 0.85
   if utils.is_mac then
-    config.macos_window_background_blur = 20
+    --config.macos_window_background_blur = 20
     config.macos_fullscreen_extend_behind_notch = true
   end
   --if utils.is_win then

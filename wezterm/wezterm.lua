@@ -150,6 +150,24 @@ local table_has = function(t, e)
   return false
 end
 
+-- default backend 'LibSsh' doesn't support ssh-agent
+config.ssh_backend = 'LibSsh'
+
+local ssh_agent_path
+if utils.is_win then
+  ssh_agent_path= "\\\\.\\pipe\\openssh-ssh-agent"
+else
+  local GNUPGHOME = os.getenv("GNUPGHOME")
+  if GNUPGHOME then
+    ssh_agent_path = string.format("%s/.gnupg/S.gpg-agent.ssh", GNUPGHOME)
+  else
+    ssh_agent_path = string.format("%s/.gnupg/S.gpg-agent.ssh", os.getenv("HOME"))
+  end
+end
+
+config.default_ssh_auth_sock = ssh_agent_path
+
+
 local ssh_domains = {}
 for host, ssh_config in pairs(wezterm.enumerate_ssh_hosts()) do
   if table_has(local_info.ignore_host, host) then
@@ -187,23 +205,11 @@ config.launch_menu = launch_menu
 config.ssh_domains = ssh_domains
 config.serial_ports = serial_ports
 
--- default backend 'Libssh' doesn't support ssh-agent
-config.ssh_backend = 'Ssh2'
-
-if utils.is_win then
-  config.default_ssh_auth_sock = "\\\\.\\pipe\\openssh-ssh-agent"
-else
-  local GNUPGHOME = os.getenv("GNUPGHOME")
-  if GNUPGHOME then
-    config.default_ssh_auth_sock = string.format("%s/.gnupg/S.gpg-agent.ssh", GNUPGHOME)
-  else
-    config.default_ssh_auth_sock = string.format("%s/.gnupg/S.gpg-agent.ssh", os.getenv("HOME"))
-  end
-end
-
 config.mux_env_remove = {
   'SSH_CLIENT',
   'SSH_CONNECTION'
 }
+
+config.mux_enable_ssh_agent = true
 
 return config
