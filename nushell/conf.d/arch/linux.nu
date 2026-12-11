@@ -7,8 +7,12 @@ if $is_wsl {
   $env.config.shell_integration.osc133 = false
 } else if (which gpg-agent | is-not-empty) {
   $env.GPG_TTY = (tty)
-  if ($env.SSH_AUTH_SOCK? | is-empty) {
-    $env.SSH_AUTH_SOCK = (gpgconf --list-dirs agent-ssh-socket)
+  let fwd_sock = ($env.HOME | path join ".ssh/agent.sock")
+  if ($env.SSH_AUTH_SOCK? | is-empty) or (not ($env.SSH_AUTH_SOCK | path exists)) {
+    if ($fwd_sock | path exists) {
+      $env.SSH_AUTH_SOCK = $fwd_sock
+    } else {
+      $env.SSH_AUTH_SOCK = (gpgconf --list-dirs agent-ssh-socket)
+    }
   }
-  gpg-connect-agent updatestartuptty /bye | complete
 }
