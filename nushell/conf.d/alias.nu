@@ -14,3 +14,9 @@
 alias vim = nvim
 alias info = info --vi-keys
 alias lsg = functions lsg
+alias "agent-bridge run" = functions agent-bridge run
+alias "agent-bridge start" = functions agent-bridge start
+alias "agent-bridge stop" = functions agent-bridge stop
+alias "agent-bridge status" = functions agent-bridge status
+alias "gpg-forward start" = functions gpg-forward start
+alias "gpg-forward stop" = functions gpg-forward stop
