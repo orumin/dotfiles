@@ -48,6 +48,27 @@ M.keys = {
 
   { mods = "LEADER|SHIFT", key = "C", action = wezterm.action.ShowLauncherArgs{ flags = "DOMAINS|LAUNCH_MENU_ITEMS|WORKSPACES" } },
   { mods = "CTRL", key = "L", action = wezterm.action.ShowDebugOverlay },
+
+  -- Claude Code: Shift+Enter is indistinguishable from Enter through ConPTY,
+  -- so send ESC+CR (Meta-Enter), which Claude Code treats as a newline.
+  { mods = "SHIFT", key = "Enter", action = wezterm.action_callback(function(window, pane)
+      local proc = pane:get_foreground_process_name() or ""
+      if proc:find("claude") then
+        window:perform_action(wezterm.action.SendString("\x1b\r"), pane)
+      else
+        window:perform_action(wezterm.action.SendKey{ key = "Enter", mods = "SHIFT" }, pane)
+      end
+    end) },
+  -- Claude Code: Ctrl+Enter arrives as LF (= ctrl+j, newline) through ConPTY,
+  -- so send ctrl+x ctrl+s, the other default binding of chat:sendNow.
+  { mods = "CTRL", key = "Enter", action = wezterm.action_callback(function(window, pane)
+      local proc = pane:get_foreground_process_name() or ""
+      if proc:find("claude") then
+        window:perform_action(wezterm.action.SendString("\x18\x13"), pane)
+      else
+        window:perform_action(wezterm.action.SendKey{ key = "Enter", mods = "CTRL" }, pane)
+      end
+    end) },
 }
 for i = 0, 9 do
   table.insert(M.keys, {
