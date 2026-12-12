@@ -42,8 +42,8 @@ M.setup = function (config)
     ["Gl"] = 255,
   }
   if utils.is_win then
-    prefer_backend["Dx12"] = 50
-    prefer_backend["Vulkan"] = 10
+    prefer_backend["Dx12"] = 10
+    prefer_backend["Vulkan"] = 50
   else
     prefer_backend["Vulkan"] = 10
   end
@@ -64,8 +64,8 @@ M.setup = function (config)
   local prefer_webgpu = true
   if has_gpu["dgpu"] then
     for k, v in pairs(frontend_configs["high"]) do config[k] = v end
-    -- don't change window opacity w/ Windows + GTX 1070Ti if WebGpu is used
-    if prefer_webgpu and not utils.is_win then
+    -- Windows needs a wezterm built with wgpu >= 27 + DxgiFromVisual for transparency
+    if prefer_webgpu then
       config.front_end = "WebGpu"
       config.webgpu_power_preference = "HighPerformance"
       config.webgpu_preferred_adapter = select_gpu(has_gpu["dgpu"])
