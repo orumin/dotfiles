@@ -1,5 +1,6 @@
 return function ()
   local opts = {
+    flavour = "mocha",
     integrations = {
       alpha = true,
       bufferline = true,
