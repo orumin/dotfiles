@@ -7,6 +7,7 @@ ifeq ($(OS),Windows_NT)
 	HOME := $(USERPROFILE)
 	ifeq ($(MSYSTEM),)
 		SHELL := pwsh.exe
+		.SHELLFLAGS := -NoProfile -Command
 	endif
 endif
 
@@ -62,7 +63,7 @@ endif
 
 link:
 ifeq ($(OS),Windows_NT)
-	pwsh.exe -Command New-Item -Value $(subst /,\,$(SOURCE)) -Path $(subst /,\,$(TARGET)) -ItemType SymbolicLink -Force -ErrorAction SilentlyContinue
+	pwsh.exe -NoProfile -Command New-Item -Value $(subst /,\,$(SOURCE)) -Path $(subst /,\,$(TARGET)) -ItemType SymbolicLink -Force -ErrorAction SilentlyContinue
 else
 	ln -sfnv $(SOURCE) $(TARGET)
 endif
