@@ -63,13 +63,13 @@ Set-PSReadLineKeyHandler -Chord "Alt+f" -Function ForwardWord
 
 
 ## scoop completion
-$scoop_completion_fpath = '$env:HOME\scoop\apps\scoop\current\supporting\completion\Scoop-Completion.psd1'
+$scoop_completion_fpath = "$env:HOME\scoop\apps\scoop\current\supporting\completion\Scoop-Completion.psd1"
 if (Test-Path $scoop_completion_fpath) {
     Import-Module $scoop_completion_fpath -ErrorAction SilentlyContinue
 }
 
 # import solo2 completion
-$solo2_completion_fpath = '$env:HOME\Documents\PowerShell\solo2.ps1'
+$solo2_completion_fpath = "$env:HOME\Documents\PowerShell\solo2.ps1"
 if (Test-Path $solo2_completion_fpath) {
     . $solo2_completion_fpath
 }
@@ -93,5 +93,7 @@ if (Get-Command "starship") {
 
 #f45873b3-b655-43a6-b217-97c00aa0db58 PowerToys CommandNotFound module
 
-Import-Module -Name Microsoft.WinGet.CommandNotFound
+if (Get-Module -ListAvailable -Name Microsoft.WinGet.CommandNotFound) {
+    Import-Module -Name Microsoft.WinGet.CommandNotFound
+}
 #f45873b3-b655-43a6-b217-97c00aa0db58
