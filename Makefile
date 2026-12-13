@@ -35,6 +35,8 @@ deploy_win: init
 #	mkdir $(LOCALAPPDATA)\clink
 	make link SOURCE:="$(abspath powershell\Microsoft.PowerShell_profile.ps1)" TARGET:="$(HOME)\Documents\PowerShell\Microsoft.PowerShell_profile.ps1"
 	make link SOURCE:="$(abspath catppuccin\powershell)" TARGET:="$(HOME)\Documents\PowerShell\Modules\Catppuccin"
+	make link SOURCE:="$(abspath powershell\Microsoft.PowerShell_profile.ps1)" TARGET:="$(HOME)\Documents\WindowsPowerShell\Microsoft.PowerShell_profile.ps1"
+	make link SOURCE:="$(abspath catppuccin\powershell)" TARGET:="$(HOME)\Documents\WindowsPowerShell\Modules\Catppuccin"
 	make link SOURCE:="$(abspath nvim)" TARGET:="$(LOCALAPPDATA)\nvim"
 	make link SOURCE:="$(abspath nushell)" TARGET:="$(APPDATA)\nushell"
 	make link SOURCE:="$(abspath neovide)" TARGET:="$(APPDATA)\neovide"
@@ -49,6 +51,8 @@ uninstall:
 
 uninstall_win:
 	make unlink Value:="$(HOME)\Documents\PowerShell\Microsoft.PowerShell_profile.ps1"
+	make unlink Value:="$(HOME)\Documents\WindowsPowerShell\Microsoft.PowerShell_profile.ps1"
+	make unlink_dir Value:="$(HOME)\Documents\WindowsPowerShell\Modules\Catppuccin"
 	make unlink_dir Value:="$(LOCALAPPDATA)\nvim"
 	make unlink_dir Value:="$(APPDATA)\nushell"
 	make unlink_dir Value:="$(APPDATA)\neovide"

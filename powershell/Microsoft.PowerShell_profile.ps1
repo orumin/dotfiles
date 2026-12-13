@@ -2,7 +2,7 @@
 $OutputEncoding = [System.Console]::OutputEncoding = [System.Text.UTF8Encoding]::new()
 
 # env
-if ($IsWindows) {
+if ($PSVersionTable.PSEdition -eq 'Desktop' -or $IsWindows) {
     $env:HOME = "$env:USERPROFILE"
     $env:RYE_HOME = "$env:USERPROFILE\scoop\persist\rye"
     $env:PATH = "$env:RYE_HOME\shims;" + "$env:PATH;" + "$env:USERPROFILE\scoop\persist\rye\py\cpython@3.10.13\install\Scripts"
@@ -24,11 +24,6 @@ $Colors = @{
     Emphasis               = $Flavor.Red.Foreground()
     Selection              = $Flavor.Surface0.Background()
 
-    # PSReadLine prediction colours
-    InlinePrediction       = $Flavor.Overlay0.Foreground()
-    ListPrediction         = $Flavor.Mauve.Foreground()
-    ListPredictionSelected = $Flavor.Surface0.Background()
-
     # Syntax highlighting
     Command                = $Flavor.Blue.Foreground()
     Comment                = $Flavor.Overlay0.Foreground()
@@ -42,6 +37,17 @@ $Colors = @{
     String                 = $Flavor.Green.Foreground()
     Type                   = $Flavor.Yellow.Foreground()
     Variable               = $Flavor.Lavender.Foreground()
+}
+
+# PSReadLine prediction colours
+# Windows PowerShell 5.1 bundles PSReadLine 2.0, which lacks these keys
+$PSReadLineVersion = (Get-Module PSReadLine).Version
+if ($PSReadLineVersion -ge [version]'2.1.0') {
+    $Colors['InlinePrediction'] = $Flavor.Overlay0.Foreground()
+}
+if ($PSReadLineVersion -ge [version]'2.2.0') {
+    $Colors['ListPrediction'] = $Flavor.Mauve.Foreground()
+    $Colors['ListPredictionSelected'] = $Flavor.Surface0.Background()
 }
 
 # Readline Option
@@ -76,13 +82,13 @@ if (Get-Command "starship") {
     Invoke-Expression (&starship init powershell)
 } else {
     # Modified from the built-in prompt function at: https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_prompts
+    # $PSStyle is available only in PS 7.2+; fall back to a raw escape sequence on older versions (e.g. 5.1)
+    if ($PSStyle) { $PromptReset = $PSStyle.Reset } else { $PromptReset = "$([char]27)[0m" }
     function prompt {
         $(if (Test-Path variable:/PSDebugContext) { "$($Flavor.Red.Foreground())[DBG]: " }
           else { '' }) + "$($Flavor.Teal.Foreground())PS $($Flavor.Yellow.Foreground())" + $(Get-Location) +
-            "$($Flavor.Green.Foreground())" + $(if ($NestedPromptLevel -ge 1) { '>>' }) + '> ' + $($PSStyle.Reset)
+            "$($Flavor.Green.Foreground())" + $(if ($NestedPromptLevel -ge 1) { '>>' }) + '> ' + $PromptReset
     }
-    # The above example requires the automatic variable $PSStyle to be available, so can be only used in PS 7.2+
-    # Replace $PSStyle.Reset with "`e[0m" for PS 6.0 through PS 7.1 or "$([char]27)[0m" for PS 5.1
 }
 
 #f45873b3-b655-43a6-b217-97c00aa0db58 PowerToys CommandNotFound module
