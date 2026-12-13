@@ -1,7 +1,7 @@
 EXCLUDE_FILES  = .git .gitmodules .gitignore .travis.yml
 INSTALL_TARGET = $(wildcard .??*)
 DOTFILES       = $(filter-out $(EXCLUDE_FILES), $(INSTALL_TARGET))
-XDG_CONFIGS	   = bat btop firenvim fish glamour mpv nvim nushell powershell skk starship.toml tmux vale wezterm
+XDG_CONFIGS	   = bat btop firenvim fish glamour mpv neovide nvim nushell powershell skk starship.toml tmux vale wezterm
 
 ifeq ($(OS),Windows_NT)
 	HOME := $(USERPROFILE)
@@ -36,6 +36,7 @@ deploy_win: init
 	make link SOURCE:="$(abspath catppuccin\powershell)" TARGET:="$(HOME)\Documents\PowerShell\Modules\Catppuccin"
 	make link SOURCE:="$(abspath nvim)" TARGET:="$(LOCALAPPDATA)\nvim"
 	make link SOURCE:="$(abspath nushell)" TARGET:="$(APPDATA)\nushell"
+	make link SOURCE:="$(abspath neovide)" TARGET:="$(APPDATA)\neovide"
 	make link SOURCE:="$(abspath firenvim)" TARGET:="$(LOCALAPPDATA)\firenvim"
 	make link SOURCE:="$(abspath clink)\starship.lua" TARGET:="$(LOCALAPPDATA)\clink\starship.lua"
 
@@ -49,6 +50,7 @@ uninstall_win:
 	make unlink Value:="$(HOME)\Documents\PowerShell\Microsoft.PowerShell_profile.ps1"
 	make unlink_dir Value:="$(LOCALAPPDATA)\nvim"
 	make unlink_dir Value:="$(APPDATA)\nushell"
+	make unlink_dir Value:="$(APPDATA)\neovide"
 	make unlink_dir Value:="$(LOCALAPPDATA)\firenvim"
 
 list:
