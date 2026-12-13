@@ -123,6 +123,9 @@ export def "gpg-forward start" [
     return
   }
   let remote = if $remote_socket != null { $remote_socket } else {
+    # the socket dir under /run/user/<uid> does not exist unless gpg-agent has run there;
+    # done as a separate call and ignored on failure, since the remote login shell may be sh or nushell
+    try { ^ssh -o BatchMode=yes -o ForwardAgent=no $host gpgconf --create-socketdir } catch { }
     ^ssh -o BatchMode=yes -o ForwardAgent=no $host gpgconf --list-dirs agent-socket | str trim
   }
   mkdir (forward-dir)
