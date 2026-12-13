@@ -11,4 +11,7 @@ $env.config.keybindings = $env.config.keybindings | append {
   event: { send: ViChangeMode mode: normal }
 }
 
-$env.SSH_AUTH_SOCK = '\\.\pipe\openssh-ssh-agent'
+# keep the forwarded agent socket set by sshd when logged in via ssh -A
+if ($env.SSH_CONNECTION? | is-empty) or ($env.SSH_AUTH_SOCK? | is-empty) {
+  $env.SSH_AUTH_SOCK = '\\.\pipe\openssh-ssh-agent'
+}
