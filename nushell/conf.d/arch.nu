@@ -16,6 +16,6 @@ match $ostype {
     source arch/windows.nu
   }
   _ => {
-    print 'Operating system $ostype is not specifically handled.'
+    print $'Operating system ($ostype) is not specifically handled.'
   }
 }
