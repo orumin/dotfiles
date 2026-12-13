@@ -3,6 +3,7 @@ palette = "catppuccin_mocha"
 format = """
 [░▒▓](subtext1)\
 $os\
+$shell\
 $custom\
 $username\
 [@](bg:subtext1 fg:base)\
@@ -62,6 +63,19 @@ OpenBSD = ""
 openSUSE = ""
 Ubuntu = ""
 Windows = ""
+
+[shell]
+disabled = false
+style = "bg:subtext1 fg:base"
+format = "[ $indicator]($style)"
+nu_indicator = "nu"
+pwsh_indicator = "pwsh"
+powershell_indicator = "ps5"
+cmd_indicator = "cmd"
+bash_indicator = "bash"
+zsh_indicator = "zsh"
+fish_indicator = "fish"
+unknown_indicator = "?"
 
 [username]
 format = "[ $user]($style)"
